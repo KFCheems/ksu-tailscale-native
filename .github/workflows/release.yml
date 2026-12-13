@@ -1,0 +1,45 @@
+name: Build & Release KernelSU/Magisk Module
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM64 cross-compiler & zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu zip curl
+
+      - name: Compile pure-C static ts-keeper (ARM64)
+        run: |
+          make CC=aarch64-linux-gnu-gcc CFLAGS="-O2 -Wall -Wextra -s -static"
+
+      - name: Build flashable KernelSU/Magisk ZIP
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VER="${{ github.event.inputs.version }}"
+          fi
+          ./scripts/build-zip.sh "$VER"
+
+      - name: Upload Release Asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

@@ -1,0 +1,6 @@
+dist/
+build/
+*.zip
+*.tgz
+*.o
+module/bin/

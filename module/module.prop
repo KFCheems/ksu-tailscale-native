@@ -1,0 +1,6 @@
+id=tailscale_native
+name=Tailscale Native Daemon & Tuning
+version=v1.0.0
+versionCode=10000
+author=KFCheems
+description=Permanent root tailscaled via /dev/net/tun (no Android VPN slot) with pure-C netlink supervisor (ts-keeper) & optional kernel/ZRAM tuning
